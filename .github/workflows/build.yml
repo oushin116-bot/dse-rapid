@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.x' }
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild Native/CustomEffectRuntime.Native.vcxproj /t:Restore /p:Configuration=Release /p:Platform=x64
+      - run: msbuild Native/CustomEffectRuntime.Native.vcxproj /p:Configuration=Release /p:Platform=x64
+      - run: dotnet publish App/App.csproj -c Release -p:Platform=x64 -o out
+      - shell: bash
+        run: |
+          curl -fL -o out/USBip-setup.exe https://github.com/vadimgrn/usbip-win2/releases/download/v.0.9.8.1/USBip-0.9.8.1-x64.exe
+          curl -fL -o out/HidHide-setup.exe https://github.com/nefarius/HidHide/releases/download/v1.5.230.0/HidHide_1.5.230_x64.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: DualSenseRapidTrigger, path: out }
